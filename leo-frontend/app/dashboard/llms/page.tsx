@@ -6,14 +6,64 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
-import { Copy, RotateCcw } from 'lucide-react';
+import { Copy, RotateCcw, ChevronDown } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const llmOptions = [
-  { id: 'openai', name: 'OpenAI', icon: '/openai.svg' },
-  { id: 'claude', name: 'Claude', icon: '/claude.svg' },
-  { id: 'gemini', name: 'Gemini', icon: '/gemini.svg' },
-  { id: 'llama', name: 'Llama', icon: '/meta.svg' },
-  { id: 'deepseek', name: 'DeepSeek', icon: '/deepseek.svg' },
+  { 
+    id: 'openai', 
+    name: 'OpenAI', 
+    icon: '/openai.svg',
+    models: [
+      'gpt-4-turbo-preview',
+      'gpt-4',
+      'gpt-3.5-turbo',
+    ]
+  },
+  { 
+    id: 'claude', 
+    name: 'Claude', 
+    icon: '/claude.svg',
+    models: [
+      'claude-3-opus',
+      'claude-3-sonnet',
+      'claude-2.1',
+    ]
+  },
+  { 
+    id: 'gemini', 
+    name: 'Gemini', 
+    icon: '/gemini.svg',
+    models: [
+      'gemini-pro',
+      'gemini-ultra',
+    ]
+  },
+  { 
+    id: 'llama', 
+    name: 'Llama', 
+    icon: '/meta.svg',
+    models: [
+      'llama-2-70b',
+      'llama-2-13b',
+      'llama-2-7b',
+    ]
+  },
+  { 
+    id: 'deepseek', 
+    name: 'DeepSeek', 
+    icon: '/deepseek.svg',
+    models: [
+      'deepseek-coder-33b',
+      'deepseek-67b',
+    ]
+  },
 ];
 
 const exampleText = `# aiugc.pro llms.txt
@@ -24,12 +74,15 @@ const exampleText = `# aiugc.pro llms.txt
 
 export default function URLPage() {
   const [selectedLLM, setSelectedLLM] = useState<string | null>(null);
+  const [selectedModel, setSelectedModel] = useState<string | null>(null);
   const [url, setUrl] = useState('');
   const [generatedText, setGeneratedText] = useState<string | null>(null);
 
   const handleGenerate = () => {
     setGeneratedText(exampleText);
   };
+
+  const selectedLLMData = llmOptions.find(llm => llm.id === selectedLLM);
 
   const handleCopy = async () => {
     if (generatedText) {
@@ -41,13 +94,14 @@ export default function URLPage() {
     setGeneratedText(null);
     setUrl('');
     setSelectedLLM(null);
+    setSelectedModel(null);
   };
 
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-3xl space-y-8">
         <div>
-          <h1 className="text-3xl font-bold">URL to LLM.txt</h1>
+          <h1 className="text-3xl font-bold">URL to LLMs.txt</h1>
           <p className="mt-2 text-muted-foreground">
             Transform web content into LLM-ready inferencing and training data
           </p>
@@ -58,7 +112,10 @@ export default function URLPage() {
             {llmOptions.map((llm) => (
               <button
                 key={llm.id}
-                onClick={() => setSelectedLLM(llm.id)}
+                onClick={() => {
+                  setSelectedLLM(llm.id);
+                  setSelectedModel(null);
+                }}
                 className={cn(
                   'flex flex-col items-center gap-3 rounded-lg border p-4 transition-all hover:border-primary/50 hover:bg-accent',
                   selectedLLM === llm.id && 'border-primary bg-accent'
@@ -77,6 +134,21 @@ export default function URLPage() {
             ))}
           </div>
 
+          {selectedLLM && (
+            <Select value={selectedModel || ''} onValueChange={setSelectedModel}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select model version" />
+              </SelectTrigger>
+              <SelectContent>
+                {selectedLLMData?.models.map((model) => (
+                  <SelectItem key={model} value={model}>
+                    {model}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+
           <div className="flex gap-3">
             <Input
               placeholder="Enter website URL..."
@@ -86,7 +158,7 @@ export default function URLPage() {
             />
             <Button
               onClick={handleGenerate}
-              disabled={!selectedLLM || !url}
+              disabled={!selectedLLM || !selectedModel || !url}
               size="lg"
             >
               Generate
