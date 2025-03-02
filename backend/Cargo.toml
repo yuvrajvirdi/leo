@@ -4,5 +4,5 @@ resolver = "2"
 # Here is where we need to add each function and we can have a shared library
 members = [
   "common",
-  "generate_llm_text",
+  "generate_llm_txt",
 ]
