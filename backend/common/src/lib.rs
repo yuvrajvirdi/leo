@@ -1,5 +1,7 @@
 mod models;
+mod s3;
 pub use models::*;
+pub use s3::*;
 
 use async_trait::async_trait;
 use postgrest::Postgrest;
@@ -105,6 +107,28 @@ pub trait DatabaseClient {
     where
         T: serde::Serialize + Send + Sync;
 
+    /// Retrieves a single record from the specified table by matching a column value.
+    ///
+    /// # Arguments
+    ///
+    /// * `table` - The name of the table to query
+    /// * `id` - The value to match against the specified column
+    /// * `column` - The name of the column to match against
+    ///
+    /// # Type Parameters
+    ///
+    /// * `T` - The type to deserialize the response into. Must implement DeserializeOwned
+    ///
+    /// # Returns
+    ///
+    /// Returns a Result containing either:
+    /// * The deserialized record of type T
+    /// * A DatabaseError if the operation fails
+    ///
+    /// # Example SQL
+    /// ```sql
+    /// SELECT * FROM table_name WHERE column_name = 'value';
+    /// ```
     async fn get_record<T>(&self, table: &str, id: &str, column: &str) -> Result<T, DatabaseError>
     where
         T: DeserializeOwned;
