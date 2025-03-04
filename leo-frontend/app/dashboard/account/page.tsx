@@ -1,49 +1,53 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import { DashboardLayout } from '@/components/ui/dashboard/dashboard-layout';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { User } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
-import { Shield, Mail, LogOut, User as UserIcon } from 'lucide-react';
+import { Shield, Mail, LogOut, User as UserIcon, Loader2 } from 'lucide-react';
+import { useQuery, useMutation } from '@tanstack/react-query';
+
+// Move API functions outside component
+async function getUser() {
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error) throw error;
+  return user;
+}
+
+async function signOut() {
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
+  return true;
+}
 
 export default function AccountPage() {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  useEffect(() => {
-    const getUser = async () => {
-      try {
-        const { data: { user }, error } = await supabase.auth.getUser();
-        if (error) throw error;
-        setUser(user);
-      } catch (error) {
-        console.error('Error fetching user:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  // Replace useEffect with useQuery
+  const { data: user, isLoading } = useQuery<User | null>({
+    queryKey: ['user'],
+    queryFn: getUser,
+    retry: 1,
+    staleTime: 30000, // Consider data fresh for 30 seconds
+  });
 
-    getUser();
-  }, []);
-
-  const handleLogout = async () => {
-    try {
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
+  // Replace handleLogout with useMutation
+  const { mutate: handleLogout, isPending: isLoggingOut } = useMutation({
+    mutationFn: signOut,
+    onSuccess: () => {
       router.push('/login');
-    } catch (error) {
+    },
+    onError: (error) => {
       console.error('Error signing out:', error);
     }
-  };
+  });
 
-  if (loading) {
+  if (isLoading) {
     return (
       <DashboardLayout>
         <div className="flex h-[200px] items-center justify-center">
-          <div className="text-sm text-muted-foreground">Loading account details...</div>
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
       </DashboardLayout>
     );
@@ -95,15 +99,23 @@ export default function AccountPage() {
               <Button 
                 variant="destructive" 
                 className="w-full sm:w-auto"
-                onClick={handleLogout}
+                onClick={() => handleLogout()}
+                disabled={isLoggingOut}
               >
-                <LogOut className="mr-2 h-4 w-4" />
-                Sign Out
+                {isLoggingOut ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Signing out...
+                  </>
+                ) : (
+                  <>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Sign Out
+                  </>
+                )}
               </Button>
             </div>
           </div>
-
-          
         </div>
       </div>
     </DashboardLayout>

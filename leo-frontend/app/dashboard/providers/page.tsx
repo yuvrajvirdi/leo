@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { DashboardLayout } from '@/components/ui/dashboard/dashboard-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { Check, Eye, EyeOff, Info, Shield, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 // Reuse the LLM options structure from other pages
 const llmProviders = [
@@ -49,68 +50,100 @@ const llmProviders = [
   },
 ];
 
+// Move API functions outside the component
+async function getUserApiKeys() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('No user found');
+
+  const { data: keys, error } = await supabase
+    .from('user_api_keys')
+    .select('*')
+    .single();
+
+  if (error && error.code !== 'PGRST116') {
+    throw error;
+  }
+
+  // Transform the data into the format we need
+  const savedState = keys ? Object.keys(keys).reduce((acc, key) => {
+    if (key.endsWith('_key') && keys[key]) {
+      const providerId = key.replace('_key', '');
+      acc[providerId] = true;
+    }
+    return acc;
+  }, {} as {[key: string]: boolean}) : {};
+
+  return savedState;
+}
+
+async function saveApiKeyToDb(providerId: string, apiKey: string) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('No user found');
+
+  const updateData = {
+    user_id: user.id,
+    [`${providerId}_key`]: apiKey
+  };
+
+  const { error } = await supabase
+    .from('user_api_keys')
+    .upsert(updateData)
+    .select();
+
+  if (error) throw error;
+  return true;
+}
+
 export default function ProvidersPage() {
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [apiKeys, setApiKeys] = useState<{[key: string]: string}>({});
   const [visibleKeys, setVisibleKeys] = useState<{[key: string]: boolean}>({});
-  const [savedProviders, setSavedProviders] = useState<{[key: string]: boolean}>({});
 
-  // Load saved keys on mount
-  useEffect(() => {
-    const loadSavedKeys = async () => {
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error('No user found');
+  // Replace useEffect with useQuery
+  const { data: savedProviders, isLoading } = useQuery({
+    queryKey: ['apiKeys'],
+    queryFn: getUserApiKeys,
+    retry: 1,
+    staleTime: 30000, // Consider data fresh for 30 seconds
+  });
 
-        const { data: keys, error } = await supabase
-          .from('user_api_keys')
-          .select('*')
-          .single();
-
-        if (error && error.code !== 'PGRST116') { // PGRST116 is "no rows returned"
-          throw error;
-        }
-
-        // Mark providers as saved if they exist
-        if (keys) {
-          const savedState = Object.keys(keys).reduce((acc, key) => {
-            if (key.endsWith('_key') && keys[key]) {
-              const providerId = key.replace('_key', '');
-              acc[providerId] = true;
-            }
-            return acc;
-          }, {} as {[key: string]: boolean});
-          
-          setSavedProviders(savedState);
-        }
-      } catch (error) {
-        console.error('Error loading API keys:', error);
-        toast.error('Failed to load saved API keys');
-      } finally {
-        setLoading(false);
+  // Replace saveApiKey with useMutation
+  const { mutate: saveApiKey, isPending: isSaving } = useMutation({
+    mutationFn: async (providerId: string) => {
+      if (!apiKeys[providerId]?.trim()) {
+        throw new Error('Please enter a valid API key');
       }
-    };
+      return saveApiKeyToDb(providerId, apiKeys[providerId]);
+    },
+    onSuccess: (_, providerId) => {
+      // Update the cache
+      queryClient.setQueryData(['apiKeys'], (old: any) => ({
+        ...old,
+        [providerId]: true
+      }));
 
-    loadSavedKeys();
-  }, []);
+      // Clear the key from client-side state
+      setApiKeys(prev => ({
+        ...prev,
+        [providerId]: ''
+      }));
 
-  // Handle input change for API keys
+      toast.success(`${llmProviders.find(p => p.id === providerId)?.name} API key saved successfully`);
+    },
+    onError: (error) => {
+      console.error('Error saving API key:', error);
+      toast.error('Failed to save API key. Please try again.');
+    }
+  });
+
+  // Other handlers remain the same
   const handleApiKeyChange = (providerId: string, value: string) => {
     setApiKeys(prev => ({
       ...prev,
       [providerId]: value
     }));
-    
-    // If a provider was previously saved but the key is changed, mark it as unsaved
-    if (savedProviders[providerId]) {
-      setSavedProviders(prev => ({
-        ...prev,
-        [providerId]: false
-      }));
-    }
   };
 
-  // Toggle visibility of API key
   const toggleKeyVisibility = (providerId: string) => {
     setVisibleKeys(prev => ({
       ...prev,
@@ -118,57 +151,8 @@ export default function ProvidersPage() {
     }));
   };
 
-  // Update saveApiKey function
-  const saveApiKey = async (providerId: string) => {
-    if (!apiKeys[providerId]?.trim()) {
-      toast.error('Please enter a valid API key');
-      return;
-    }
-
-    try {
-      setLoading(true);
-      
-      // Get current user
-      const { data: { user }, error: userError } = await supabase.auth.getUser();
-      if (userError) throw userError;
-      if (!user) throw new Error('No user found');
-
-      // Create the update object with the specific key and user_id
-      const updateData = {
-        user_id: user.id,
-        [`${providerId}_key`]: apiKeys[providerId]
-      };
-
-      const { error } = await supabase
-        .from('user_api_keys')
-        .upsert(updateData)
-        .select();
-
-      if (error) throw error;
-
-      // Update UI state
-      setSavedProviders(prev => ({
-        ...prev,
-        [providerId]: true
-      }));
-
-      // Clear the key from client-side state for security
-      setApiKeys(prev => ({
-        ...prev,
-        [providerId]: ''
-      }));
-
-      toast.success(`${llmProviders.find(p => p.id === providerId)?.name} API key saved successfully`);
-    } catch (error) {
-      console.error('Error saving API key:', error);
-      toast.error('Failed to save API key. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Update the return JSX to handle loading state
-  if (loading) {
+  // Update loading state check
+  if (isLoading) {
     return (
       <DashboardLayout>
         <div className="flex h-[200px] items-center justify-center">
@@ -221,7 +205,7 @@ export default function ProvidersPage() {
                     <p className="text-sm text-muted-foreground">{provider.description}</p>
                   </div>
                 </div>
-                {savedProviders[provider.id] && (
+                {savedProviders?.[provider.id] && (
                   <div className="flex items-center text-sm font-medium text-green-500">
                     <Check className="mr-1 h-4 w-4" />
                     Saved
@@ -253,9 +237,16 @@ export default function ProvidersPage() {
                   </div>
                   <Button 
                     onClick={() => saveApiKey(provider.id)}
-                    disabled={!apiKeys[provider.id] || savedProviders[provider.id]}
+                    disabled={!apiKeys[provider.id] || savedProviders?.[provider.id] || isSaving}
                   >
-                    Save
+                    {isSaving ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Saving...
+                      </>
+                    ) : (
+                      'Save'
+                    )}
                   </Button>
                 </div>
                 
