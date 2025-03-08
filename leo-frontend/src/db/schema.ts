@@ -1,27 +1,32 @@
-import { pgTable, text, timestamp, uuid, pgEnum } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, uuid, pgEnum, pgSchema } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
 // Define enums
 export const jobTypeEnum = pgEnum('job_type', ['crawl', 'llm_optimize']);
 
 /**
- * Supabase Auth Users Table
+ * Define Supabase Auth Schema
  * 
- * This table is managed by Supabase Auth and contains user authentication data.
+ * This creates a reference to the 'auth' schema in Supabase where user authentication
+ * data is stored and managed by Supabase Auth.
+ */
+export const authSchema = pgSchema('auth');
+
+/**
+ * Supabase Auth Users Table Reference
+ * 
+ * This represents the Supabase auth.users table which is managed by Supabase Auth.
  * We're defining it here to establish relations with our application tables.
  * DO NOT modify this table structure directly - Supabase manages it.
  */
-export const users = pgTable('auth_users', {
+export const users = authSchema.table('users', {
   // Primary key - UUID from Supabase Auth
   id: uuid('id').primaryKey(),
   
-  // User's email address
-  email: text('email').notNull().unique(),
+  // User's email address (optional fields for our schema reference)
+  email: text('email'),
   
-  // Timestamps managed by Supabase
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
-}).enableRLS();
+});
 
 // Define relations for the users table
 export const usersRelations = relations(users, ({ many }) => ({
@@ -42,8 +47,10 @@ export const jobs = pgTable('leo_jobs', {
   // External job identifier, must be unique across all jobs, honestly a duplicate of id
   jobId: text('job_id').notNull().unique(),
   
-  // Foreign key reference to the Supabase auth user who created/owns this job
-  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }), 
+  // Foreign key reference to the Supabase auth.users table
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
   
   // Type of job: 'crawl' or 'llm_optimize'
   jobType: jobTypeEnum('job_type').notNull(),

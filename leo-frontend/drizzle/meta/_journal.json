@@ -22,6 +22,20 @@
       "when": 1741454428132,
       "tag": "0002_right_imperial_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1741455394364,
+      "tag": "0003_windy_lorna_dane",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1741455774299,
+      "tag": "0004_sad_satana",
+      "breakpoints": true
     }
   ]
 }
