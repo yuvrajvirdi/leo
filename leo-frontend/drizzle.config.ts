@@ -5,8 +5,19 @@ import { defineConfig } from 'drizzle-kit';
 // Load environment variables
 dotenv.config();
 
-if (!process.env.JOBS_TABLE_DATABASE_URL) {
-  throw new Error('JOBS_TABLE_DATABASE_URL is not defined');
+// Check if we're in development mode
+const isDev = process.env.IS_DEV === 'true';
+
+// Determine which database URL to use
+const databaseUrl = isDev 
+  ? process.env.DEV_DATABASE_URL 
+  : process.env.JOBS_TABLE_DATABASE_URL;
+
+if (!databaseUrl) {
+  throw new Error(isDev 
+    ? 'DEV_DATABASE_URL is not defined' 
+    : 'JOBS_TABLE_DATABASE_URL is not defined'
+  );
 }
 
 export default defineConfig({
@@ -14,7 +25,7 @@ export default defineConfig({
   out: './drizzle',
   dialect: 'postgresql',
   dbCredentials: {
-    url: process.env.JOBS_TABLE_DATABASE_URL,
+    url: databaseUrl,
   },
   // Customize table names (optional)
   tablesFilter: ['leo_*'],

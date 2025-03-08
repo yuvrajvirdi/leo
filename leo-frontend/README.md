@@ -26,25 +26,50 @@ This project uses [Drizzle ORM](https://orm.drizzle.team/) for database operatio
 
 ### Environment Setup
 
-1. Copy the `.env.example` file to `.env` and update the `JOBS_TABLE_DATABASE_URL` with your PostgreSQL connection string:
+1. Copy the `.env.example` file to `.env` and update the database connection strings:
 
 ```bash
 cp .env.example .env
 ```
 
-2. Update the `JOBS_TABLE_DATABASE_URL` in the `.env` file with your database connection string.
+2. Configure your environment:
+
+   - For local development:
+     - Set `IS_DEV=true`
+     - Update `DEV_DATABASE_URL` with your local PostgreSQL connection string
+   
+   - For production:
+     - Set `IS_DEV=false`
+     - Update `JOBS_TABLE_DATABASE_URL` with your production database connection string
+
+3. Set up your local PostgreSQL database (for development):
+
+```bash
+# Create a new PostgreSQL database
+createdb leo_dev
+
+# Or using Docker
+docker run --name postgres-leo -e POSTGRES_PASSWORD=postgres -e POSTGRES_USER=postgres -e POSTGRES_DB=leo_dev -p 5432:5432 -d postgres
+```
 
 ### Database Migrations
 
-To generate and run migrations:
+There are two ways to apply schema changes:
 
 ```bash
-# Generate migrations based on your schema changes
+# Option 1: Direct push (development)
+# This directly pushes schema changes to the database without SQL files
+npx drizzle-kit push:pg
+
+# Option 2: Migration-based workflow (recommended for production)
+# Generate SQL migration files based on schema changes
 npx drizzle-kit generate
 
-# Push schema changes to the database
-npx drizzle-kit push:pg
+# Apply the generated migrations
+npx drizzle-kit migrate
 ```
+
+For local development, the push command is simpler. For production, the migration-based workflow provides better control and versioning.
 
 ### Database Schema
 
