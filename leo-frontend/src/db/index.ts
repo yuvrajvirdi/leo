@@ -2,12 +2,20 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from './schema';
 
-// Database connection string from environment variables
-const connectionString = process.env.JOBS_TABLE_DATABASE_URL;
+// Check if we're in development mode
+const isDev = process.env.IS_DEV === 'true';
+
+// Determine which database URL to use
+const connectionString = isDev 
+  ? process.env.DEV_DATABASE_URL 
+  : process.env.JOBS_TABLE_DATABASE_URL;
 
 // Check if the connection string is defined
 if (!connectionString) {
-  throw new Error('JOBS_TABLE_DATABASE_URL is not defined');
+  throw new Error(isDev 
+    ? 'DEV_DATABASE_URL is not defined' 
+    : 'JOBS_TABLE_DATABASE_URL is not defined'
+  );
 }
 
 // For use in non-serverless environments (like migrations)
