@@ -20,6 +20,36 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Database Setup with Drizzle ORM
+
+This project uses [Drizzle ORM](https://orm.drizzle.team/) for database operations.
+
+### Environment Setup
+
+1. Copy the `.env.example` file to `.env` and update the `JOBS_TABLE_DATABASE_URL` with your PostgreSQL connection string:
+
+```bash
+cp .env.example .env
+```
+
+2. Update the `JOBS_TABLE_DATABASE_URL` in the `.env` file with your database connection string.
+
+### Database Migrations
+
+To generate and run migrations:
+
+```bash
+# Generate migrations based on your schema changes
+npx drizzle-kit generate
+
+# Push schema changes to the database
+npx drizzle-kit push:pg
+```
+
+### Database Schema
+
+The database schema is defined in `src/db/schema.ts`. You can modify this file to add or update tables.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
