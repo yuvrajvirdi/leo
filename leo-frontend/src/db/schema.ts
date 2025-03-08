@@ -3,6 +3,7 @@ import { relations } from 'drizzle-orm';
 
 // Define enums
 export const jobTypeEnum = pgEnum('job_type', ['crawl', 'llm_optimize']);
+export const apiKeyTypeEnum = pgEnum('api_key_type', ['deepseek', 'openai', 'anthropic']);
 
 /**
  * Define Supabase Auth Schema
@@ -32,6 +33,8 @@ export const users = authSchema.table('users', {
 export const usersRelations = relations(users, ({ many }) => ({
   // One user can have many jobs
   jobs: many(jobs),
+  // One user can have many API keys
+  apiKeys: many(apiKeys),
 }));
 
 /**
@@ -67,6 +70,46 @@ export const jobsRelations = relations(jobs, ({ one }) => ({
   // Each job belongs to one user
   user: one(users, {
     fields: [jobs.userId],
+    references: [users.id],
+  }),
+}));
+
+/**
+ * User API Keys table - Stores encrypted API keys for different LLM providers
+ * 
+ * This table maintains user API keys for various LLM services like OpenAI, Anthropic, etc.
+ * The actual API keys are stored in encrypted format for security.
+ */
+export const apiKeys = pgTable('leo_api_keys', {
+  // Unique identifier for the API key record
+  id: uuid('id').primaryKey().defaultRandom(),
+  
+  // Foreign key reference to the Supabase auth.users table
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  
+  // Type of API key (deepseek, openai, anthropic)
+  keyType: apiKeyTypeEnum('key_type').notNull(),
+  
+  // Encrypted API key value
+  encryptedKey: text('encrypted_key').notNull(),
+  
+  // Optional name/label for the key
+  name: text('name'),
+  
+  // Timestamp when the key was created
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  
+  // Timestamp when the key was last updated
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+}).enableRLS();
+
+// Define relations for the API keys table
+export const apiKeysRelations = relations(apiKeys, ({ one }) => ({
+  // Each API key belongs to one user
+  user: one(users, {
+    fields: [apiKeys.userId],
     references: [users.id],
   }),
 }));

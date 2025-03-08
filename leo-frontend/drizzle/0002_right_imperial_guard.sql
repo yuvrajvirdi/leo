@@ -1,2 +1,0 @@
-ALTER TABLE "leo_jobs" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
-ALTER TABLE "auth_users" ENABLE ROW LEVEL SECURITY;

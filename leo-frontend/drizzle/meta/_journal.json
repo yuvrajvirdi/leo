@@ -5,36 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1741410159698,
-      "tag": "0000_last_thunderbolt_ross",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1741454294050,
-      "tag": "0001_military_lester",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1741454428132,
-      "tag": "0002_right_imperial_guard",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1741455394364,
-      "tag": "0003_windy_lorna_dane",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1741455774299,
-      "tag": "0004_sad_satana",
+      "when": 1741457118541,
+      "tag": "0000_zippy_skreet",
       "breakpoints": true
     }
   ]
