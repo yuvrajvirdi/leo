@@ -2,52 +2,38 @@
 
 import { DashboardLayout } from '@/components/ui/dashboard/dashboard-layout';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/lib/supabase';
 import { User } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
 import { Shield, Mail, LogOut, User as UserIcon, Loader2 } from 'lucide-react';
-import { useQuery, useMutation } from '@tanstack/react-query';
-
-// Move API functions outside component
-async function getUser() {
-  const { data: { user }, error } = await supabase.auth.getUser();
-  if (error) throw error;
-  return user;
-}
-
-async function signOut() {
-  const { error } = await supabase.auth.signOut();
-  if (error) throw error;
-  return true;
-}
+import { useMutation } from '@tanstack/react-query';
+import { useUser, useSignOut } from '@/lib/supabase/hooks';
 
 export default function AccountPage() {
   const router = useRouter();
-
-  // Replace useEffect with useQuery
-  const { data: user, isLoading } = useQuery<User | null>({
-    queryKey: ['user'],
-    queryFn: getUser,
-    retry: 1,
-    staleTime: 30000, // Consider data fresh for 30 seconds
-  });
-
-  // Replace handleLogout with useMutation
-  const { mutate: handleLogout, isPending: isLoggingOut } = useMutation({
-    mutationFn: signOut,
-    onSuccess: () => {
-      router.push('/login');
-    },
-    onError: (error) => {
-      console.error('Error signing out:', error);
-    }
-  });
+  
+  // Use the custom hooks
+  const { data: user, isLoading, error } = useUser();
+  const { mutate: handleSignOut, isPending: isSigningOut } = useSignOut();
 
   if (isLoading) {
     return (
       <DashboardLayout>
-        <div className="flex h-[200px] items-center justify-center">
+        <div className="flex h-full items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (error || !user) {
+    return (
+      <DashboardLayout>
+        <div className="space-y-4">
+          <h1 className="text-2xl font-bold">Error Loading Account</h1>
+          <p className="text-muted-foreground">
+            {error instanceof Error ? error.message : 'Failed to load user data'}
+          </p>
+          <Button onClick={() => router.push('/login')}>Go to Login</Button>
         </div>
       </DashboardLayout>
     );
@@ -99,10 +85,10 @@ export default function AccountPage() {
               <Button 
                 variant="destructive" 
                 className="w-full sm:w-auto"
-                onClick={() => handleLogout()}
-                disabled={isLoggingOut}
+                onClick={() => handleSignOut()}
+                disabled={isSigningOut}
               >
-                {isLoggingOut ? (
+                {isSigningOut ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Signing out...
