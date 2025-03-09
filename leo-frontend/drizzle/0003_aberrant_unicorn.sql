@@ -1,0 +1,2 @@
+ALTER TABLE "leo_api_keys" DISABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "leo_jobs" DISABLE ROW LEVEL SECURITY;

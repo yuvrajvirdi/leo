@@ -1,14 +1,14 @@
-import { pgTable, text, timestamp, uuid, pgEnum, pgSchema } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, uuid, pgEnum, pgSchema, unique } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
 // Define enums
 export const jobTypeEnum = pgEnum('job_type', ['crawl', 'llm_optimize']);
-export const apiKeyTypeEnum = pgEnum('api_key_type', ['deepseek', 'openai', 'anthropic']);
+export const apiKeyTypeEnum = pgEnum('api_key_type', ['deepseek', 'openai', 'anthropic', 'gemini', 'llama', 'groq']);
 
 /**
- * Define Supabase Auth Schema
+ * Reference the existing Supabase Auth Schema
  * 
- * This creates a reference to the 'auth' schema in Supabase where user authentication
+ * This references the 'auth' schema in Supabase where user authentication
  * data is stored and managed by Supabase Auth.
  */
 export const authSchema = pgSchema('auth');
@@ -28,14 +28,6 @@ export const users = authSchema.table('users', {
   email: text('email'),
   
 });
-
-// Define relations for the users table
-export const usersRelations = relations(users, ({ many }) => ({
-  // One user can have many jobs
-  jobs: many(jobs),
-  // One user can have many API keys
-  apiKeys: many(apiKeys),
-}));
 
 /**
  * Jobs table - Stores async job records that can be used to track job status and fetch results
@@ -64,6 +56,14 @@ export const jobs = pgTable('leo_jobs', {
   // Timestamp when the job was last updated, automatically set
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 }).enableRLS();
+
+// Define relations for the users table
+export const usersRelations = relations(users, ({ many }) => ({
+  // One user can have many jobs
+  jobs: many(jobs),
+  // One user can have many API keys
+  apiKeys: many(apiKeys),
+}));
 
 // Define relations for the jobs table
 export const jobsRelations = relations(jobs, ({ one }) => ({
@@ -103,6 +103,11 @@ export const apiKeys = pgTable('leo_api_keys', {
   
   // Timestamp when the key was last updated
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
+}, (table) => {
+  return {
+    // Add a unique constraint on userId and keyType
+    userKeyTypeIdx: unique().on(table.userId, table.keyType)
+  };
 }).enableRLS();
 
 // Define relations for the API keys table

@@ -18,6 +18,7 @@ const sidebarCategories = [
       { name: 'Home', icon: Home, href: '/dashboard' },
     ]
   },
+
   {
     name: 'LLM Tools',
     items: [

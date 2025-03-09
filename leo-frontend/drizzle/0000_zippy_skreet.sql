@@ -1,4 +1,4 @@
-CREATE SCHEMA "auth";
+-- CREATE SCHEMA "auth";
 --> statement-breakpoint
 CREATE TYPE "public"."api_key_type" AS ENUM('deepseek', 'openai', 'anthropic');--> statement-breakpoint
 CREATE TYPE "public"."job_type" AS ENUM('crawl', 'llm_optimize');--> statement-breakpoint

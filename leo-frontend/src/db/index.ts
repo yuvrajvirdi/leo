@@ -28,4 +28,9 @@ export const queryClient = postgres(connectionString);
 export const db = drizzle(queryClient, { schema });
 
 // Export the schema for convenience
-export { schema }; 
+export { schema };
+
+// Export all database methods
+export * from './jobs';
+export * from './apiKeys';
+export * from './transactions'; 

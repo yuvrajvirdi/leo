@@ -1,0 +1,1 @@
+ALTER TABLE "leo_api_keys" ADD CONSTRAINT "leo_api_keys_user_id_key_type_unique" UNIQUE("user_id","key_type");
