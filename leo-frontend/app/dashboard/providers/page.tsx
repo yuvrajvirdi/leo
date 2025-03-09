@@ -5,12 +5,32 @@ import { DashboardLayout } from "@/components/ui/dashboard/dashboard-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
-import { Check, Eye, EyeOff, Info, Shield, Loader2 } from "lucide-react";
+import {
+  Check,
+  Eye,
+  EyeOff,
+  Info,
+  Shield,
+  Loader2,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { ApiKeyType } from "@/src/db/types";
 import { useUser } from "@/lib/supabase/hooks";
-import { useStoreApiKey, useUserApiKeys } from "@/src/hooks/useApiKeys";
+import {
+  useDeleteApiKey,
+  useStoreApiKey,
+  useUserApiKeys,
+} from "@/src/hooks/useApiKeys";
 import { llmProviders } from "@/lib/consts";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export default function ProvidersPage() {
   const [apiKeys, setApiKeys] = useState<Partial<Record<ApiKeyType, string>>>(
@@ -27,7 +47,12 @@ export default function ProvidersPage() {
   );
 
   const { mutate: storeApiKey, isPending: isStoring } = useStoreApiKey();
-  // TODO: Add a
+  const { mutate: deleteApiKey, isPending: isDeleting } = useDeleteApiKey();
+
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [providerToDelete, setProviderToDelete] = useState<ApiKeyType | null>(
+    null
+  );
 
   // Initialize apiKeys with saved values when they become available
   useEffect(() => {
@@ -35,7 +60,7 @@ export default function ProvidersPage() {
       // Copy saved keys to apiKeys state for editing
       const savedKeys: Partial<Record<ApiKeyType, string>> = {};
       Object.entries(savedProviders).forEach(([key, value]) => {
-        savedKeys[key as ApiKeyType] = value;
+        savedKeys[key as ApiKeyType] = value.value;
       });
       setApiKeys((prev) => ({ ...prev, ...savedKeys }));
     }
@@ -79,6 +104,53 @@ export default function ProvidersPage() {
 
           // Reset saving state
           setSavingProvider(null);
+        },
+      }
+    );
+  };
+
+  const handleDeleteApiKey = (providerType: ApiKeyType) => {
+    setProviderToDelete(providerType);
+    setDeleteModalOpen(true);
+  };
+
+  const confirmDeleteApiKey = () => {
+    if (!user?.id || !providerToDelete || !savedProviders) return;
+
+    const keyData = savedProviders[providerToDelete];
+    if (!keyData) return;
+
+    deleteApiKey(
+      {
+        keyId: keyData.id,
+        userId: user.id,
+        keyType: providerToDelete,
+      },
+      {
+        onSuccess: () => {
+          toast.success(
+            `${
+              llmProviders.find((p) => p.llmProviderType === providerToDelete)
+                ?.name
+            } API key deleted successfully`
+          );
+
+          // Remove the key from local state
+          setApiKeys((prev) => {
+            const updated = { ...prev };
+            delete updated[providerToDelete];
+            return updated;
+          });
+
+          // Close the modal
+          setDeleteModalOpen(false);
+          setProviderToDelete(null);
+        },
+        onError: (error) => {
+          console.error("Error deleting API key:", error);
+          toast.error("Failed to delete API key. Please try again.");
+          setDeleteModalOpen(false);
+          setProviderToDelete(null);
         },
       }
     );
@@ -182,21 +254,43 @@ export default function ProvidersPage() {
                         )
                       }
                       value={apiKeys[provider.llmProviderType] || ""}
-                      className="pr-10"
+                      className="pr-20"
                     />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        toggleKeyVisibility(provider.llmProviderType)
-                      }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    >
-                      {visibleKeys[provider.llmProviderType] ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-2">
+                      {savedProviders?.[provider.llmProviderType] && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleDeleteApiKey(provider.llmProviderType)
+                          }
+                          className="text-muted-foreground hover:text-foreground"
+                          disabled={
+                            isDeleting &&
+                            providerToDelete === provider.llmProviderType
+                          }
+                        >
+                          {isDeleting &&
+                          providerToDelete === provider.llmProviderType ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-4 w-4" />
+                          )}
+                        </button>
                       )}
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          toggleKeyVisibility(provider.llmProviderType)
+                        }
+                        className="text-muted-foreground hover:text-foreground"
+                      >
+                        {visibleKeys[provider.llmProviderType] ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
                   </div>
 
                   <Button
@@ -261,6 +355,40 @@ export default function ProvidersPage() {
           </p>
         </div>
       </div>
+
+      <Dialog open={deleteModalOpen} onOpenChange={setDeleteModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete API Key</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete the{" "}
+              {providerToDelete &&
+                llmProviders.find((p) => p.llmProviderType === providerToDelete)
+                  ?.name}{" "}
+              API Key?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmDeleteApiKey}
+              disabled={isDeleting}
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                "Delete"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }

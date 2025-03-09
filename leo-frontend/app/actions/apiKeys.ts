@@ -80,18 +80,20 @@ export async function storeApiKeyAction(
  * Server action to check if a user has saved API keys
  * 
  * @param userId - The ID of the user to check
- * @returns A record of API key types to their values
+ * @returns A record of API key types to their id value
  */
 export async function getUserApiKeysAction(userId: string): Promise<
-  | { success: true; data: Record<ApiKeyType, string> }
+  | { success: true; data: Record<ApiKeyType, { id: string, value: string }> }
   | { success: false; error: string }
 > {
   console.log("starting getUserApiKeysAction");
   try {
     const keys: Array<{
+      id: string;
       keyType: string;
       encryptedKey: string;
     }> = await db.select({
+      id: apiKeys.id,
       keyType: apiKeys.keyType,
       encryptedKey: apiKeys.encryptedKey
     })
@@ -99,8 +101,8 @@ export async function getUserApiKeysAction(userId: string): Promise<
     .where(eq(apiKeys.userId, userId));
    console.log("keys", keys);
     const keyValues = Object.fromEntries(
-      keys.map(key => [key.keyType, key.encryptedKey])
-    ) as Record<ApiKeyType, string>;
+      keys.map(key => [key.keyType, { id: key.id, value: key.encryptedKey }])
+    ) as Record<ApiKeyType, { id: string, value: string }>;
     
     return { success: true, data: keyValues };
   } catch (error) {
@@ -127,29 +129,29 @@ export async function deleteApiKeyAction(keyId: string): Promise<{ success: true
   }
 }
 
-/**
- * Server action to check if a user has a specific type of API key
- * 
- * @param userId - The ID of the user to check
- * @param keyType - The type of API key to check for
- * @returns A boolean indicating if the user has the API key type
- */
-export async function hasApiKeyOfTypeAction(userId: string, keyType: ApiKeyType): Promise<{ success: true, data: boolean } | { success: false, error: string }> {
-  // TODO: Make return type generic wrapper for boolean and error
-  try {
-    const keys = await db.select({ id: apiKeys.id })
-      .from(apiKeys)
-      .where(
-        and(
-          eq(apiKeys.userId, userId),
-          eq(apiKeys.keyType, keyType)
-        )
-      )
-      .limit(1);
+// /**
+//  * Server action to check if a user has a specific type of API key
+//  * 
+//  * @param userId - The ID of the user to check
+//  * @param keyType - The type of API key to check for
+//  * @returns A boolean indicating if the user has the API key type
+//  */
+// export async function hasApiKeyOfTypeAction(userId: string, keyType: ApiKeyType): Promise<{ success: true, data: boolean } | { success: false, error: string }> {
+//   // TODO: Make return type generic wrapper for boolean and error
+//   try {
+//     const keys = await db.select({ id: apiKeys.id })
+//       .from(apiKeys)
+//       .where(
+//         and(
+//           eq(apiKeys.userId, userId),
+//           eq(apiKeys.keyType, keyType)
+//         )
+//       )
+//       .limit(1);
     
-    return { success: true, data: keys.length > 0 };
-  } catch (error) {
-    console.error('Error checking API key:', error);
-    return { success: false, error: (error as Error).message };
-  }
-} 
+//     return { success: true, data: keys.length > 0 };
+//   } catch (error) {
+//     console.error('Error checking API key:', error);
+//     return { success: false, error: (error as Error).message };
+//   }
+// } 

@@ -1,7 +1,6 @@
-import { useQuery, useMutation, useQueryClient, UseQueryResult } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, UseQueryResult, UseMutationResult } from '@tanstack/react-query';
 import { ApiKeyType } from '../db/types';
-import { storeApiKeyAction, getUserApiKeysAction, deleteApiKeyAction, hasApiKeyOfTypeAction } from '@/app/actions/apiKeys';
-import { supabase } from '@/lib/supabase';
+import { storeApiKeyAction, getUserApiKeysAction, deleteApiKeyAction } from '@/app/actions/apiKeys';
 
 /**
  * Custom hook to store a new API key
@@ -39,11 +38,11 @@ export function useStoreApiKey() {
 /**
  * Custom hook to delete an API key
  */
-export function useDeleteApiKey() {
+export function useDeleteApiKey() : UseMutationResult<boolean, Error, { keyId: string, userId: string, keyType: ApiKeyType }> {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: ({ 
+    mutationFn: async ({ 
       keyId, 
       userId, 
       keyType 
@@ -52,7 +51,11 @@ export function useDeleteApiKey() {
       userId: string; // For cache invalidation
       keyType: ApiKeyType; // For cache invalidation
     }) => {
-      return deleteApiKeyAction(keyId);
+      const result = await deleteApiKeyAction(keyId);
+      if (!result.success) {
+        throw new Error(result.error);
+      }
+      return true;
     },
     
     onSuccess: (_, variables) => {
@@ -64,36 +67,33 @@ export function useDeleteApiKey() {
   });
 }
 
-/**
- * Custom hook to fetch API keys for a specific provider
- */
-export function useApiKeysByType(userId: string | undefined, keyType: ApiKeyType) {
-  return useQuery({
-    queryKey: ['apiKeys', keyType, userId],
-    queryFn: async () => {
-      if (!userId) return null;
-      const result = await hasApiKeyOfTypeAction(userId, keyType);
-      if (!result.success) {
-        throw new Error(result.error);
-      }
-      return result.data;
-    },
-    enabled: !!userId,
-  });
-}
+// /**
+//  * Custom hook to fetch API keys for a specific provider
+//  */
+// export function useApiKeysByType(userId: string | undefined, keyType: ApiKeyType) {
+//   return useQuery({
+//     queryKey: ['apiKeys', keyType, userId],
+//     queryFn: async () => {
+//       if (!userId) return null;
+//       const result = await hasApiKeyOfTypeAction(userId, keyType);
+//       if (!result.success) {
+//         throw new Error(result.error);
+//       }
+//       return result.data;
+//     },
+//     enabled: !!userId,
+//   });
+// }
 
 /**
- * Custom hook to fetch all API keys for a user
- * 
- * @param userId - The ID of the user to fetch API keys for
- * @returns A record of API key types to their values
+ * Custom hook to get all API keys for a user
  */
-export function useUserApiKeys(userId: string | undefined):  
-UseQueryResult<Record<ApiKeyType, string> | null, Error> {
+export function useUserApiKeys(userId?: string): UseQueryResult<Record<ApiKeyType, { id: string, value: string }> | undefined, Error> {
   return useQuery({
     queryKey: ['apiKeys', userId],
     queryFn: async () => {
-      if (!userId) return null;
+      if (!userId) return undefined;
+      
       const result = await getUserApiKeysAction(userId);
       if (!result.success) {
         throw new Error(result.error);
@@ -104,37 +104,37 @@ UseQueryResult<Record<ApiKeyType, string> | null, Error> {
   });
 }
 
-/**
- * Custom hook to fetch a specific API key by ID
- */
-export function useApiKeyById(keyId: string | undefined) {
-  return useQuery({
-    queryKey: ['apiKeys', 'detail', keyId],
-    queryFn: async () => {
-      if (!keyId) return null;
-      // This would need a new server action for getting a key by ID
-      throw new Error("Get API key by ID action not implemented yet");
-    },
-    enabled: !!keyId,
-  });
-}
+// /**
+//  * Custom hook to fetch a specific API key by ID
+//  */
+// export function useApiKeyById(keyId: string | undefined) {
+//   return useQuery({
+//     queryKey: ['apiKeys', 'detail', keyId],
+//     queryFn: async () => {
+//       if (!keyId) return null;
+//       // This would need a new server action for getting a key by ID
+//       throw new Error("Get API key by ID action not implemented yet");
+//     },
+//     enabled: !!keyId,
+//   });
+// }
 
-/**
- * Custom hook to check if a user has API keys of a specific type
- */
-export function useUserApiKeysByType(userId: string | undefined, keyType: ApiKeyType) {
-  return useQuery({
-    queryKey: ['apiKeys', keyType, userId],
-    queryFn: async () => {
-      if (!userId) return false;
-      const result = await hasApiKeyOfTypeAction(userId, keyType);
-      if (!result.success) {
-        throw new Error(result.error);
-      }
-      return result.data;
-    },
-    enabled: !!userId,
-  });
-}
+// /**
+//  * Custom hook to check if a user has API keys of a specific type
+//  */
+// export function useUserApiKeysByType(userId: string | undefined, keyType: ApiKeyType) {
+//   return useQuery({
+//     queryKey: ['apiKeys', keyType, userId],
+//     queryFn: async () => {
+//       if (!userId) return false;
+//       const result = await hasApiKeyOfTypeAction(userId, keyType);
+//       if (!result.success) {
+//         throw new Error(result.error);
+//       }
+//       return result.data;
+//     },
+//     enabled: !!userId,
+//   });
+// }
 
 
