@@ -33,4 +33,5 @@ export default defineConfig({
   verbose: true,
   // Strict mode for type safety (optional)
   strict: true,
+  schemaFilter: ["public"]
 }); 
