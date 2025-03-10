@@ -45,7 +45,7 @@ pub trait S3Client {
     /// * `key` - The object key/path in the bucket
     async fn get_object(&self, bucket: &str, key: &str) -> Result<Vec<u8>, S3Error>;
 
-    /// Downloads data from an S3 bucket and returns it as a utf-8string.
+    /// Downloads data from an S3 bucket and returns it as a utf-8 string
     ///
     /// # Arguments
     /// * `bucket` - The name of the S3 bucket
