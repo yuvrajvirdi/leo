@@ -85,19 +85,20 @@ async function saveApiKeyToDb(providerId: string, apiKey: string) {
     [`${providerId}_key`]: apiKey
   };
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('user_api_keys')
-    .upsert(updateData)
+    .upsert(updateData, { onConflict: 'user_id' })
     .select();
 
   if (error) throw error;
-  return true;
+  return data;
 }
 
 export default function ProvidersPage() {
   const queryClient = useQueryClient();
   const [apiKeys, setApiKeys] = useState<{[key: string]: string}>({});
   const [visibleKeys, setVisibleKeys] = useState<{[key: string]: boolean}>({});
+  const [editMode, setEditMode] = useState<{[key: string]: boolean}>({});
 
   // Replace useEffect with useQuery
   const { data: savedProviders, isLoading } = useQuery({
@@ -133,6 +134,49 @@ export default function ProvidersPage() {
     onError: (error) => {
       console.error('Error saving API key:', error);
       toast.error('Failed to save API key. Please try again.');
+    }
+  });
+
+  // Add a new mutation for updating API keys
+  const { mutate: updateApiKey, isPending: isUpdating } = useMutation({
+    mutationFn: async (providerId: string) => {
+      if (!apiKeys[providerId]?.trim()) {
+        throw new Error('Please enter a valid API key');
+      }
+      const result = await saveApiKeyToDb(providerId, apiKeys[providerId]);
+      if (!result) throw new Error('Failed to update API key');
+      return result;
+    },
+    onSuccess: (_, providerId) => {
+      // Update the cache
+      queryClient.setQueryData(['apiKeys'], (old: any) => ({
+        ...old,
+        [providerId]: true
+      }));
+
+      // Clear the key from client-side state
+      setApiKeys(prev => ({
+        ...prev,
+        [providerId]: ''
+      }));
+
+      // Exit edit mode
+      setEditMode(prev => ({
+        ...prev,
+        [providerId]: false
+      }));
+
+      // Reset visibility
+      setVisibleKeys(prev => ({
+        ...prev,
+        [providerId]: false
+      }));
+
+      toast.success(`${llmProviders.find(p => p.id === providerId)?.name} API key updated successfully`);
+    },
+    onError: (error: Error) => {
+      console.error('Error updating API key:', error.message);
+      toast.error('Failed to update API key. Please try again.');
     }
   });
 
@@ -218,36 +262,86 @@ export default function ProvidersPage() {
                   <div className="relative flex-1">
                     <Input
                       type={visibleKeys[provider.id] ? "text" : "password"}
-                      placeholder={provider.placeholder}
+                      placeholder={
+                        savedProviders?.[provider.id] && !editMode[provider.id]
+                          ? "••••••••••••••••"
+                          : provider.placeholder
+                      }
                       value={apiKeys[provider.id] || ''}
                       onChange={(e) => handleApiKeyChange(provider.id, e.target.value)}
                       className="pr-10"
+                      disabled={savedProviders?.[provider.id] && !editMode[provider.id]}
                     />
-                    <button
-                      type="button"
-                      onClick={() => toggleKeyVisibility(provider.id)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    >
-                      {visibleKeys[provider.id] ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
-                  <Button 
-                    onClick={() => saveApiKey(provider.id)}
-                    disabled={!apiKeys[provider.id] || savedProviders?.[provider.id] || isSaving}
-                  >
-                    {isSaving ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Saving...
-                      </>
-                    ) : (
-                      'Save'
+                    {/* Show visibility toggle when key is not saved OR in edit mode */}
+                    {(!savedProviders?.[provider.id] || editMode[provider.id]) && (
+                      <button
+                        type="button"
+                        onClick={() => toggleKeyVisibility(provider.id)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      >
+                        {visibleKeys[provider.id] ? (
+                          <Eye className="h-4 w-4" />
+                        ) : (
+                          <EyeOff className="h-4 w-4" />
+                        )}
+                      </button>
                     )}
-                  </Button>
+                  </div>
+                  {savedProviders?.[provider.id] ? (
+                    <Button 
+                      variant={editMode[provider.id] ? "default" : "secondary"}
+                      onClick={() => {
+                        if (editMode[provider.id]) {
+                          // If we're in edit mode and have a new key, update it
+                          if (apiKeys[provider.id]) {
+                            updateApiKey(provider.id);
+                          } else {
+                            // Just exit edit mode if no new key was entered
+                            setEditMode(prev => ({
+                              ...prev,
+                              [provider.id]: false
+                            }));
+                            setVisibleKeys(prev => ({
+                              ...prev,
+                              [provider.id]: false
+                            }));
+                          }
+                        } else {
+                          // Enter edit mode
+                          setEditMode(prev => ({
+                            ...prev,
+                            [provider.id]: true
+                          }));
+                        }
+                      }}
+                      disabled={isUpdating}
+                    >
+                      {isUpdating ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Updating...
+                        </>
+                      ) : editMode[provider.id] ? (
+                        apiKeys[provider.id] ? 'Update' : 'Cancel'
+                      ) : (
+                        'Edit'
+                      )}
+                    </Button>
+                  ) : (
+                    <Button 
+                      onClick={() => saveApiKey(provider.id)}
+                      disabled={!apiKeys[provider.id] || isSaving}
+                    >
+                      {isSaving ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        'Save'
+                      )}
+                    </Button>
+                  )}
                 </div>
                 
                 <div className="flex items-center gap-2 text-sm">
