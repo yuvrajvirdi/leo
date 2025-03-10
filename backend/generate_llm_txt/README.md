@@ -55,3 +55,18 @@ Read more about invoking the function in [the Cargo Lambda documentation for the
 To deploy the project, run `cargo lambda deploy`. This will create an IAM role and a Lambda function in your AWS account.
 
 Read more about deploying your lambda function in [the Cargo Lambda documentation](https://www.cargo-lambda.info/commands/deploy.html).
+
+### Environment Configuration
+
+1. Copy the example configuration file:
+   ```
+   mkdir -p .cargo
+   cp .cargo/config.example.toml .cargo/ config.toml
+   ```
+
+2. Edit `.cargo/config.toml` with your actual Supabase credentials.
+
+3. Run the project:
+   ```
+   cargo lambda watch
+   ```
