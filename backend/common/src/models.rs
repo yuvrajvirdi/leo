@@ -40,6 +40,19 @@ pub enum KeyType {
     // Grok,
 }
 
+impl KeyType {
+    pub fn get_api_base(&self) -> String {
+        // TODO: verify these are correct
+        match self {
+            KeyType::DeepSeek => "https://api.deepseek.com/v1".to_string(),
+            KeyType::OpenAI => "https://api.openai.com/v1".to_string(),
+            KeyType::Anthropic => "https://api.anthropic.com/v1".to_string(),
+            KeyType::Gemini => "https://api.google.com/v1".to_string(),
+            KeyType::Llama => "https://api.llama.com/v1".to_string(),
+        }
+    }
+}
+
 #[derive(Debug, Display)]
 pub enum TableName {
     #[strum(serialize = "leo_api_keys")]
