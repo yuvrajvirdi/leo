@@ -112,6 +112,31 @@ impl LambdaClientImpl {
         let client = aws_sdk_lambda::Client::new(&sdk_config);
         Self { client }
     }
+
+    /// Creates a new LambdaClientImpl with a custom endpoint URL.
+    ///
+    /// This is useful for local development or testing against non-standard endpoints.
+    ///
+    /// # Arguments
+    /// * `endpoint_url` - The custom endpoint URL (e.g., "http://localhost:9000")
+    ///
+    /// # Example
+    /// ```no_run
+    /// # async fn example() -> Result<(), Box<dyn std::error::Error>> {
+    /// // Connect to a local Lambda runtime
+    /// let client = LambdaClientImpl::new_with_endpoint("http://localhost:9000").await;
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub async fn new_with_endpoint(endpoint_url: &str) -> Self {
+        let config = aws_config::defaults(aws_config::BehaviorVersion::latest())
+            .endpoint_url(endpoint_url)
+            .load()
+            .await;
+
+        let client = aws_sdk_lambda::Client::new(&config);
+        Self { client }
+    }
 }
 
 #[async_trait]
@@ -192,4 +217,27 @@ impl LambdaClient for LambdaClientImpl {
 
         Ok(())
     }
+}
+
+#[cfg(test)]
+mod tests {
+    // use super::*;
+    // use serde_json::json;
+
+    // #[tokio::test]
+    // async fn test_invoke() {
+    //     let client = LambdaClientImpl::new().await;
+    //     let payload = json!({ "key": "value" });
+    //     #[derive(Debug, Deserialize, Default)]
+    //     struct MyResponse {
+    //         result: String,
+    //     }
+    //     let response: MyResponse = client.invoke("my-function", &payload).await.unwrap();
+    //     assert_eq!(response.result, "value");
+    // }
+
+    // #[tokio::test]
+    // async fn test_invoke_with_endpoint() {
+    //     let client = LambdaClientImpl::new_with_endpoint("http://localhost:3002").await;
+    // }
 }
