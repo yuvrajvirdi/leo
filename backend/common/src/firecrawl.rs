@@ -33,7 +33,7 @@ pub trait FirecrawlClient {
     ///
     /// # Example
     /// ```no_run
-    /// # use firecrawl::FirecrawlClient;
+    /// # use common::FirecrawlClient;
     /// # async fn example(client: impl FirecrawlClient) -> Result<(), Box<dyn std::error::Error>> {
     /// let content = client.scrape("https://example.com").await?;
     /// println!("Scraped content: {}", content);
