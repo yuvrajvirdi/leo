@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { BorderBeam } from '@/components/ui/border-beam';
 import Image from 'next/image';
+import Typewriter from 'typewriter-effect';
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 20 },
@@ -69,8 +70,24 @@ export function Hero() {
             <h1 className="text-[3.5rem] leading-[1.15] sm:text-[4.5rem] font-medium tracking-[-0.02em]">
               <span className="text-white">The ultimate LLM-powered </span>
               <br />
-              <span className="bg-gradient-to-r from-[#FF4D4D] via-[#F9A8D4] to-[#C084FC] bg-clip-text text-transparent">
-                SEO platform
+              <span className="bg-gradient-to-r from-[#FF4D4D] via-[#F9A8D4] to-[#C084FC] bg-clip-text text-transparent inline-flex items-center gap-[0.5rem]">
+                SEO
+                <Typewriter
+                  options={{
+                    strings: [
+                      " platform",
+                      " AI agent",
+                      " blogs",
+                      " insights",
+                      " keywords",
+                      " backlinks"
+                    ],
+                    autoStart: true,
+                    loop: true,
+                    delay: 100,
+                    deleteSpeed: 40,
+                  }}
+                />
               </span>
             </h1>
           </motion.div>
