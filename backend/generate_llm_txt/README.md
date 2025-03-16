@@ -47,6 +47,16 @@ For HTTP events, you can also call the function directly with cURL or any other 
 curl https://localhost:9000
 ```
 
+
+Here's how I test it:
+(above is generated when we add cargo lambda)
+
+```json
+curl -i -X POST http://localhost:9000 \
+    -H "Content-Type: application/json" \
+    --data-binary @test-event.json
+```
+
 Read more about running the local server in [the Cargo Lambda documentation for the `watch` command](https://www.cargo-lambda.info/commands/watch.html).
 Read more about invoking the function in [the Cargo Lambda documentation for the `invoke` command](https://www.cargo-lambda.info/commands/invoke.html).
 
