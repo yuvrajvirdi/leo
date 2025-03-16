@@ -2,8 +2,9 @@ import { pgTable, text, timestamp, uuid, pgEnum, pgSchema, unique } from 'drizzl
 import { relations } from 'drizzle-orm';
 
 // Define enums
-export const jobTypeEnum = pgEnum('job_type', ['crawl', 'llm_optimize']);
-export const apiKeyTypeEnum = pgEnum('api_key_type', ['deepseek', 'openai', 'anthropic', 'gemini', 'llama', 'groq']);
+export const jobTypeEnum = pgEnum('job_type', ['crawl', 'scrape','llm_optimize']);
+export const apiKeyTypeEnum = pgEnum('api_key_type', ['deepseek', 'openai', 'anthropic', 'gemini', 'llama', 'groq', 'grok']);
+export const jobStatusEnum = pgEnum('job_status', ['pending', 'processing', 'completed', 'failed']);
 
 /**
  * Reference the existing Supabase Auth Schema
@@ -39,6 +40,7 @@ export const jobs = pgTable('leo_jobs', {
   // Unique identifier for the job (UUID v4)
   id: uuid('id').primaryKey().defaultRandom(),
   
+  // TODO: remove this column since duplicate of id
   // External job identifier, must be unique across all jobs, honestly a duplicate of id
   jobId: text('job_id').notNull().unique(),
   
@@ -66,12 +68,14 @@ export const usersRelations = relations(users, ({ many }) => ({
 }));
 
 // Define relations for the jobs table
-export const jobsRelations = relations(jobs, ({ one }) => ({
+export const jobsRelations = relations(jobs, ({ one, many }) => ({
   // Each job belongs to one user
   user: one(users, {
     fields: [jobs.userId],
     references: [users.id],
   }),
+  // One job can have one job status
+  status: many(jobStatus),
 }));
 
 /**
@@ -118,3 +122,51 @@ export const apiKeysRelations = relations(apiKeys, ({ one }) => ({
     references: [users.id],
   }),
 }));
+
+
+/**
+ * Job Status table - Tracks the status of background jobs in the system
+ * 
+ * This table maintains the current state of various background jobs,
+ * allowing us to monitor their progress and handle failures appropriately.
+ */
+export const jobStatus = pgTable('leo_job_status', {
+  // Job ID without foreign key constraint
+  jobId: text('job_id').notNull(),
+  
+  // Foreign key reference to the users table
+  userId: uuid('user_id')
+    .references(() => users.id, { onDelete: 'cascade' }),
+  
+  // Current status of the job (pending, processing, completed, failed)
+  status: jobStatusEnum('status').notNull(),
+
+  // Error message if the job failed
+  errorMessage: text('error_message'),
+  
+  // Timestamp when the job status was created
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  
+  // Timestamp when the job status was last updated
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+}, (table) => ({
+  // Add a unique constraint on jobId
+  jobIdIdx: unique().on(table.jobId)
+})).enableRLS();
+
+/**
+ * Relations for the Job Status table
+ */
+export const jobStatusRelations = relations(jobStatus, ({ one }) => ({
+  // Each job status belongs to one user
+  user: one(users, {
+    fields: [jobStatus.userId],
+    references: [users.id],
+  }),
+  // Define a relation without a foreign key constraint
+  job: one(jobs, {
+    fields: [jobStatus.jobId],
+    references: [jobs.jobId],
+  }),
+}));
+

@@ -1,0 +1,1 @@
+ALTER TABLE "leo_job_status" ENABLE ROW LEVEL SECURITY;
