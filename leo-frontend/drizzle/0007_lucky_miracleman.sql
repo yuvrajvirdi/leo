@@ -1,0 +1,2 @@
+ALTER TYPE "public"."api_key_type" ADD VALUE 'grok';--> statement-breakpoint
+ALTER TABLE "leo_job_status" ADD CONSTRAINT "leo_job_status_job_id_leo_jobs_job_id_fk" FOREIGN KEY ("job_id") REFERENCES "public"."leo_jobs"("job_id") ON DELETE cascade ON UPDATE no action;
