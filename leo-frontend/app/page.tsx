@@ -1,14 +1,14 @@
-import Image from "next/image";
-
+import { Hero } from '@/components/ui/landing/hero';
+import { Navbar } from '@/components/ui/landing/navbar';
+import { Features } from '@/components/ui/landing/features';
+import { ExtendedFeatures } from '@/components/ui/landing/extended-features';
 export default function Home() {
   return (
-    <div className="flex h-screen items-center justify-center">
-      <div className="text-center">
-        <h1 className="mb-4">Temporary directory cuz annoying to change url manually</h1>
-        <a href="/dashboard" className="text-blue-500 hover:underline">
-          Go to Dashboard →
-        </a>
-      </div>
-    </div>
+    <main>
+      <Navbar />
+      <Hero />
+      <Features />
+      <ExtendedFeatures />
+    </main>
   );
 }

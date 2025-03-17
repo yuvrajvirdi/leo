@@ -77,6 +77,37 @@ const llmOptions = [
   },
 ];
 
+const prompt = `
+  You are an expert SEO content writer tasked with generating high-quality blog content optimized for search engines. Follow these guidelines to create content that is informative, engaging, and structured for maximum SEO impact:
+  Tone & Style: Use a friendly yet authoritative tone with clear language. Ensure content feels approachable while conveying technical expertise when needed.
+  Keywords: Integrate primary, long-tail, and LSI keywords naturally throughout the content.
+  Input: You will be receiving the text of the contents of the website as well as the tone that the blogs should be written in. You will also receive how many blogs to create.
+  Structure: Follow this layout:
+  Title (H1): Clear, keyword-focused, and engaging.
+  Introduction: Captivating opening that highlights the blog's purpose and outlines key takeaways.
+  Subheadings (H2, H3): Use descriptive and keyword-rich subheadings to break content into scannable sections.
+  Body: Provide comprehensive, valuable insights with practical examples, steps, and tips.
+  Conclusion: Summarize key points with actionable takeaways.
+  On-Page SEO:
+  Write a concise meta description (150-160 characters) summarizing the content with relevant keywords.
+  Use short, descriptive URLs with primary keywords.
+  Add alt text to images with keyword integration for accessibility and SEO.
+  Engagement:
+  Write clear, concise sentences with varied structures.
+  Use bullet points, visuals, and infographics to improve readability.
+  Internal & External Links:
+  Include relevant internal links to improve navigation and boost SEO.
+  Reference credible external sources to enhance content authority.
+  AI Integration:
+  Generate content using AI principles while ensuring originality.
+  Use AI to optimize keyword placement and suggest technical SEO improvements.
+  Quality & Value:
+  Provide fresh insights or unique perspectives that add value.
+  Anticipate reader questions and address them comprehensively.
+  Content Refresh: Regularly update content to reflect current trends, statistics, or insights.
+  Output content that is actionable, informative, and encourages user engagement while maintaining SEO best practices.
+`
+
 const exampleText = `# Example Blog Post
 
 ## The Future of AI in Healthcare
@@ -137,34 +168,67 @@ export default function BlogsPage() {
 
     setIsLoading(true);
     try {
-      const response = await fetch('/api/scrape', {
+      // First, scrape the website content
+      const scrapeResponse = await fetch('/api/scrape', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ 
-          url,
-          llm: selectedLLM,
-          model: selectedModel,
-          type: 'blog',
-          description: blogDescription,
-          count: blogCount
+          url
         })
       });
 
-      if (!response.ok) {
+      if (!scrapeResponse.ok) {
         throw new Error('Failed to scrape URL');
       }
 
-      const data = await response.json();
-      if (data.success) {
-        setGeneratedTexts(data.data);
-      } else {
-        throw new Error(data.error || 'Failed to generate blogs');
+      const scrapeData = await scrapeResponse.json();
+      const websiteContent = scrapeData.data;
+
+      // Now process with OpenAI
+      const systemPrompt = `You are an expert SEO content writer tasked with generating high-quality blog content optimized for search engines. 
+      Generate ${blogCount} unique blog posts based on the website content provided, following these guidelines:
+      
+      Tone & Style: ${blogDescription || 'Use a friendly yet authoritative tone with clear language'}
+      
+      Structure for each blog:
+      - Title (H1): Clear, keyword-focused, and engaging
+      - Introduction: Captivating opening that highlights the blog's purpose
+      - Body: Break into sections with H2 headings, provide comprehensive insights
+      - Conclusion: Summarize key points with actionable takeaways
+      
+      Format each blog in Markdown.`;
+
+      const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${process.env.NEXT_PUBLIC_OPENAI_KEY}`,
+        },
+        body: JSON.stringify({
+          model: selectedModel,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: `Here is the website content to base the blogs on:\n\n${websiteContent}` }
+          ],
+          temperature: 0.7,
+        }),
+      });
+
+      if (!openaiResponse.ok) {
+        const errorData = await openaiResponse.json();
+        throw new Error(errorData.error?.message || 'Failed to generate blogs with OpenAI');
       }
-    } catch (error) {
+
+      const openaiData = await openaiResponse.json();
+      const generatedContent = openaiData.choices[0].message.content;
+      const blogs = generatedContent.split('# ').filter(Boolean).map((blog: string) => '# ' + blog);
+
+      setGeneratedTexts(blogs);
+    } catch (error: any) {
       console.error('Generation error:', error);
-      toast.error('Failed to generate blogs. Please try again.');
+      toast.error(error.message || 'Failed to generate blogs. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -188,7 +252,7 @@ export default function BlogsPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-3xl space-y-8">
+      <div className="mx-auto max-w-7xl space-y-8">
         <div>
           <h1 className="text-3xl font-bold">URL to Blog Posts</h1>
           <p className="mt-2 text-muted-foreground">
