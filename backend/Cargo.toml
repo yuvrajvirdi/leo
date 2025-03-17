@@ -5,4 +5,5 @@ resolver = "2"
 members = [
   "common",
   "generate_llm_txt",
+  "optimize_llm_txt",
 ]
