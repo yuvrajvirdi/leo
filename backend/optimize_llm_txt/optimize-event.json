@@ -1,0 +1,8 @@
+{
+    "user_id": "cce6e28a-c44f-408c-8f50-68582a267701",
+    "job_id": "b0724d7b-3dc8-4bde-83c4-e80fe6b61325",
+    "api_key_id": "22b94fb4-0f22-44a4-a7d4-64e0a0f90dce",
+    "object_key": "456/scrape/123",
+    "llm_provider": "openai",
+    "model": "gpt-4o-mini"
+}

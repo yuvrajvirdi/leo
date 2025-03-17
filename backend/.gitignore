@@ -5,3 +5,5 @@
 .DS_Store
 
 .cargo/config.local.toml
+.cargo/config.toml
+**/config.toml

@@ -1,10 +1,8 @@
-import { pgTable, text, timestamp, uuid, pgEnum, pgSchema, unique } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, uuid, pgSchema, unique } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
-// Define enums
-export const jobTypeEnum = pgEnum('job_type', ['crawl', 'scrape','llm_optimize']);
-export const apiKeyTypeEnum = pgEnum('api_key_type', ['deepseek', 'openai', 'anthropic', 'gemini', 'llama', 'groq', 'grok']);
-export const jobStatusEnum = pgEnum('job_status', ['pending', 'processing', 'completed', 'failed']);
+// Define string types with documentation instead of enums
+// No need to export these as they're just for documentation
 
 /**
  * Reference the existing Supabase Auth Schema
@@ -49,8 +47,9 @@ export const jobs = pgTable('leo_jobs', {
     .notNull()
     .references(() => users.id, { onDelete: 'cascade' }),
   
-  // Type of job: 'crawl' or 'llm_optimize'
-  jobType: jobTypeEnum('job_type').notNull(),
+  // Type of job as a string
+  // Valid values: 'crawl', 'scrape', 'llmoptimize'
+  jobType: text('job_type').notNull(),
   
   // Timestamp when the job was created, automatically set
   createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -93,8 +92,9 @@ export const apiKeys = pgTable('leo_api_keys', {
     .notNull()
     .references(() => users.id, { onDelete: 'cascade' }),
   
-  // Type of API key (deepseek, openai, anthropic)
-  keyType: apiKeyTypeEnum('key_type').notNull(),
+  // Type of API key as a string
+  // Valid values: 'deepseek', 'openai', 'anthropic', 'gemini', 'llama', 'groq', 'grok'
+  keyType: text('key_type').notNull(),
   
   // Encrypted API key value
   encryptedKey: text('encrypted_key').notNull(),
@@ -123,7 +123,6 @@ export const apiKeysRelations = relations(apiKeys, ({ one }) => ({
   }),
 }));
 
-
 /**
  * Job Status table - Tracks the status of background jobs in the system
  * 
@@ -138,8 +137,9 @@ export const jobStatus = pgTable('leo_job_status', {
   userId: uuid('user_id')
     .references(() => users.id, { onDelete: 'cascade' }),
   
-  // Current status of the job (pending, processing, completed, failed)
-  status: jobStatusEnum('status').notNull(),
+  // Current status of the job as a string
+  // Valid values: 'pending', 'processing', 'completed', 'failed'
+  status: text('status').notNull(),
 
   // Error message if the job failed
   errorMessage: text('error_message'),
