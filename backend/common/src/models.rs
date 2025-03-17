@@ -41,7 +41,7 @@ pub enum JobType {
     Scrape,
 }
 
-#[derive(Debug, PartialEq, EnumString, Display)]
+#[derive(Debug, PartialEq, EnumString, Display, Clone)]
 #[strum(serialize_all = "lowercase")]
 pub enum KeyType {
     DeepSeek,
@@ -103,7 +103,7 @@ impl KeyType {
             KeyType::Gemini => "https://api.google.com/v1".to_string(),
             KeyType::Llama => "https://api.llama.com/v1".to_string(),
             KeyType::Grok => "https://api.x.ai/v1".to_string(),
-            KeyType::Groq => "https://api.groq.com/opnai/v1".to_string(),
+            KeyType::Groq => "https://api.groq.com/openai/v1".to_string(),
         }
     }
 }

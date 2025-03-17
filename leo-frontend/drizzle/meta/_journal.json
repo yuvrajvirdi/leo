@@ -71,6 +71,13 @@
       "when": 1742103032251,
       "tag": "0009_naive_sunfire",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1742187684404,
+      "tag": "0010_dizzy_raza",
+      "breakpoints": true
     }
   ]
 }

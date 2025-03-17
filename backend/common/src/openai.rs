@@ -50,7 +50,7 @@ pub trait OpenAIClient {
     async fn create_chat_completion_single_message(
         &self,
         message: String,
-        model: Option<String>,
+        model: String,
     ) -> Result<String, OpenAIError>;
 }
 
@@ -60,10 +60,12 @@ pub struct OpenAIClientImpl {
 
 impl OpenAIClientImpl {
     pub async fn new(api_key: &str, key_type: KeyType) -> Self {
+        println!("api_key: {}, key_type: {}", api_key, key_type);
         let config = OpenAIConfig::new()
             .with_api_base(key_type.get_api_base())
-            .with_api_key(api_key);
+            .with_api_key(api_key.trim());
         let client = Client::with_config(config);
+        println!("client: {:?}", client);
         Self { client }
     }
 }
@@ -73,43 +75,47 @@ impl OpenAIClient for OpenAIClientImpl {
     async fn create_chat_completion_single_message(
         &self,
         message: String,
-        model: Option<String>,
+        model: String,
     ) -> Result<String, OpenAIError> {
-        let completion = self
-            .client
-            .chat()
-            .create(CreateChatCompletionRequest {
-                model: model.unwrap_or_default(),
-                messages: vec![
-                    ChatCompletionRequestMessage::System(ChatCompletionRequestSystemMessage {
-                        content: ChatCompletionRequestSystemMessageContent::Text(
-                            SYSTEM_PROMPT.to_string(),
-                        ),
-                        name: None,
-                    }),
-                    ChatCompletionRequestMessage::User(ChatCompletionRequestUserMessage {
-                        content: ChatCompletionRequestUserMessageContent::Text(message),
-                        name: None,
-                    }),
-                ],
-                ..Default::default()
-            })
-            .await
-            .map_err(|e| {
-                OpenAIError::ChatCompletion(format!("Error creating chat completion: {:?}", e))
-            })?;
+        println!("message length: {}", message.len());
+
+        let request = CreateChatCompletionRequest {
+            model,
+            messages: vec![
+                ChatCompletionRequestMessage::System(ChatCompletionRequestSystemMessage {
+                    content: ChatCompletionRequestSystemMessageContent::Text(
+                        SYSTEM_PROMPT.to_string(),
+                    ),
+                    name: None,
+                }),
+                ChatCompletionRequestMessage::User(ChatCompletionRequestUserMessage {
+                    content: ChatCompletionRequestUserMessageContent::Text(message.clone()),
+                    name: None,
+                }),
+            ],
+            ..Default::default()
+        };
+
+        println!("Sending chat completion request: {:#?}", request);
+
+        let completion = self.client.chat().create(request).await.map_err(|e| {
+            eprintln!("Error creating chat completion: {:#?}", e);
+            OpenAIError::ChatCompletion(format!("Error creating chat completion: {:#?}", e))
+        })?;
+
+        println!("Received chat completion response: {:#?}", completion);
 
         let content: Option<String> = completion.choices[0].message.content.clone();
         let finish_reason: Option<FinishReason> = completion.choices[0].finish_reason.clone();
 
         if let Some(reason) = finish_reason {
             if reason != FinishReason::Stop {
-                // TODO: determine how to tell user that the chat was refused
-                eprintln!("OpenAI finish reason not due to stop: {:?}", reason);
-                return Err(OpenAIError::ChatRefused(format!(
-                    "OpenAI finish reason not due to stop: {:?}",
-                    reason
-                )));
+                let error_msg = format!(
+                    "OpenAI finish reason not due to stop for message '{}'. Reason: {:?}, Full response: {:#?}",
+                    message, reason, completion
+                );
+                eprintln!("{}", error_msg);
+                return Err(OpenAIError::ChatRefused(error_msg));
             }
         }
 
