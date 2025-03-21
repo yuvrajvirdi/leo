@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "sst": "3.10.1"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "8.10.147"
+  }
+}
