@@ -2,3 +2,9 @@
 .cargo/config.toml
 target
 .env
+process.env
+
+add_env.sh
+
+.sst/
+bun.lockb

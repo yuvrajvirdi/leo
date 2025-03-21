@@ -7,3 +7,13 @@
 .cargo/config.local.toml
 .cargo/config.toml
 **/config.toml
+
+# sst
+.sst
+
+# env
+.env
+process.env
+node_modules/
+
+bun.lockb
