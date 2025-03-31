@@ -60,12 +60,7 @@ export function Navbar() {
               <Link href="/features" className="text-sm text-white/60 hover:text-white transition-colors">
                 Features
               </Link>
-              <Link href="/blog" className="text-sm text-white/60 hover:text-white transition-colors">
-                Blog
-              </Link>
-              <Link href="/changelog" className="text-sm text-white/60 hover:text-white transition-colors">
-                Changelog
-              </Link>
+             
               <Link href="/pricing" className="text-sm text-white/60 hover:text-white transition-colors">
                 Pricing
               </Link>

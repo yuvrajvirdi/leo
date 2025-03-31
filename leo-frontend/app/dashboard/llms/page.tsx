@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
-import { Copy, RotateCcw, ChevronDown, Loader2, Lock } from 'lucide-react';
+import { Copy, RotateCcw, ChevronDown, Loader2, Lock, Brain, Cpu, FileCode, Paperclip, ChartArea, Link as LinkIcon, Key } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Select,
@@ -112,6 +112,16 @@ export default function URLPage() {
   const [url, setUrl] = useState('');
   const [generatedText, setGeneratedText] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [fileType, setFileType] = useState<string>('llms');
+
+  const fileTypes = [
+    { id: 'llms', name: 'LLMs.txt', icon: Brain, description: 'Define LLM access rules and permissions' },
+    { id: 'ai', name: 'AI.txt', icon: Cpu, description: 'Set AI agent instructions and guidelines' },
+    { id: 'vectors', name: 'Vectors.txt', icon: ChartArea, description: 'Generate semantic embeddings for search' },
+    { id: 'summary', name: 'Summary.txt', icon: Paperclip, description: 'Create AI-friendly content summaries' },
+    { id: 'context', name: 'Context.txt', icon: Key, description: 'Define site authority and niche' },
+    { id: 'qa', name: 'QA.txt', icon: LinkIcon, description: 'Create structured Q&A pairs' },
+  ];
 
   const router = useRouter();
 
@@ -132,7 +142,12 @@ export default function URLPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ url })
+        body: JSON.stringify({ 
+          url,
+          fileType,
+          model: selectedModel,
+          provider: selectedLLM
+        })
       });
 
       if (!response.ok) {
@@ -167,19 +182,49 @@ export default function URLPage() {
     setUrl('');
     setSelectedLLM(null);
     setSelectedModel(null);
+    setFileType('llms');
   };
 
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-3xl space-y-8">
         <div>
-          <h1 className="text-3xl font-bold">URL to LLMs.txt</h1>
+          <h1 className="text-3xl font-bold">AI File Generator</h1>
           <p className="mt-2 text-muted-foreground">
-            Transform web content into LLM-ready inferencing and training data
+            Create specialized files to optimize how AI models interact with your content
           </p>
         </div>
 
         <div className="space-y-8 rounded-lg border bg-card p-6">
+          {/* File Type Selector */}
+          <div className="space-y-4">
+            <h3 className="text-sm font-medium">Select File Type</h3>
+            <div className="grid grid-cols-3 gap-3">
+              {fileTypes.map((type) => {
+                const Icon = type.icon;
+                return (
+                  <button
+                    key={type.id}
+                    onClick={() => setFileType(type.id)}
+                    className={cn(
+                      'group flex flex-col items-start gap-2 rounded-lg border p-4 text-left transition-all hover:border-primary/50',
+                      fileType === type.id && 'border-primary bg-accent'
+                    )}
+                  >
+                    <div className="flex items-center gap-2">
+                      <Icon className={cn(
+                        "h-4 w-4",
+                        fileType === type.id ? "text-primary" : "text-muted-foreground"
+                      )} />
+                      <span className="text-sm font-medium">{type.name}</span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">{type.description}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
             {llmOptions.map((llm) => {
               const isLocked = !savedApiKeys?.[llm.id];
@@ -287,17 +332,24 @@ export default function URLPage() {
                   Generating...
                 </>
               ) : (
-                'Generate'
+                `Generate ${fileTypes.find(f => f.id === fileType)?.name || 'File'}`
               )}
             </Button>
           </div>
 
           {generatedText && (
             <>
-              <div className="rounded-lg border bg-muted p-4">
-                <pre className="whitespace-pre-wrap break-words text-sm">
-                  {generatedText}
-                </pre>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-medium">
+                    Generated {fileTypes.find(f => f.id === fileType)?.name || 'File'}
+                  </h3>
+                </div>
+                <div className="rounded-lg border bg-muted p-4">
+                  <pre className="whitespace-pre-wrap break-words text-sm">
+                    {generatedText}
+                  </pre>
+                </div>
               </div>
               <div className="flex gap-3">
                 <Button 
