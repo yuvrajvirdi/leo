@@ -78,7 +78,43 @@ export default function RootLayout({ children }) {
 - `useDeleteApiKey()`: Delete an API key
 - `useApiKeysByType(userId, keyType)`: Fetch API keys for a specific provider
 
-## Usage Examples
+## S3 Hooks
+- `useGetObjectAsString`: get object from r2 
+
+### Environment Configuration
+
+Before using the S3 hooks, make sure to set the following environment variables in your `.env` file:
+
+```bash
+# Required S3 configuration
+S3_ENDPOINT_URL=https://your-s3-endpoint.com  # Always use the actual endpoint URL
+S3_ACCESS_KEY=your_access_key
+S3_SECRET_KEY=your_secret_key
+```
+
+> **Important**: The S3 client will always use the S3_ENDPOINT_URL from environment variables. This value is required and the application will not start without it.
+
+### useGetObjectAsString
+
+A React Query hook for fetching contents of an S3 object as a string.
+
+```tsx
+import { useGetObjectAsString } from '@/src/hooks/useS3';
+
+function MyComponent() {
+  const { 
+    data, 
+    isLoading, 
+    isError, 
+    error 
+  } = useGetObjectAsString('my-bucket', 'path/to/file.txt');
+
+  if (isLoading) return <div>Loading...</div>;
+  if (isError) return <div>Error: {error.message}</div>;
+  
+  return <div>Content: {data}</div>;
+}
+```
 
 ### Query Hooks
 
