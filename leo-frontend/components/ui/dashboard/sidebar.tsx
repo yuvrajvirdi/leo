@@ -27,16 +27,6 @@ const sidebarCategories = [
     ]
   },
   {
-    name: 'SEO Tools',
-    items: [
-      { name: 'Robots.txt Creator', icon: HandMetal, href: '/dashboard/robots' },
-      { name: 'Blog Generator', icon: LinkIcon, href: '/dashboard/blogs' },
-      { name: 'Website Insights', icon: ChartArea, href: '/dashboard/seo' },
-      { name: 'Keywords Research', icon: Key, href: '/dashboard/keywords' },
-      { name: 'Backlink Campaign', icon: LinkIcon, href: '/dashboard/backlinks' },
-    ]
-  },
-  {
     name: 'Settings',
     items: [
       { name: 'LLM Providers', icon: Cpu, href: '/dashboard/providers' },
