@@ -3,13 +3,10 @@ import {
   getUserJobs, 
   getJobById, 
   getUserCrawlJobs, 
-  createJob, 
-  updateJobType, 
   deleteJob,
   getJobCountsByType,
   getLatestJobsByType
 } from '../db/jobs';
-import { ApiKeyType, JobType } from '../db/types';
 // ======= QUERY HOOKS =======
 
 /**

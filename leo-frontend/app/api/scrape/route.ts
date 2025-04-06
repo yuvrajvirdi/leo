@@ -12,7 +12,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const response = await fetch('http://5.78.134.156/v1/scrape', {
+    // TODO: remove and use lambda to perform the jobs
+    // to prevent the api from being exposed to the public
+    const response = await fetch('https://api.cruzluna.dev/v1/scrape', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
