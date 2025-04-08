@@ -10,6 +10,7 @@
 
 # sst
 .sst
+sst-env*
 
 # env
 .env
