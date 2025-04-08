@@ -1,5 +1,4 @@
 /// <reference path="./.sst/platform/config.d.ts" />
-
 export default $config({
   app(input) {
     return {
@@ -7,18 +6,16 @@ export default $config({
       removal: input?.stage === "production" ? "retain" : "remove",
       protect: ["production"].includes(input?.stage),
       home: "aws",
+      providers: { aws: "6.75.0" },
     };
   },
-
   async run() {
-    const secretS3BucketName = new sst.Secret("S3BucketName");
-
     // Generate LLM Text Lambda
     new sst.aws.Function("GenerateLlmTxt", {
       runtime: "rust",
       handler: "./generate_llm_txt",
       url: true,
-      timeout: "5 minutes",
+      timeout: "1 minute",
       memory: "1024 MB",
       environment: {
         SUPABASE_URL: process.env.SUPABASE_URL,
@@ -30,13 +27,12 @@ export default $config({
         S3_BUCKET_NAME: process.env.S3_BUCKET_NAME,
       },
     });
-
     // Optimize LLM Text Lambda
     new sst.aws.Function("OptimizeLlmTxt", {
       runtime: "rust",
       handler: "./optimize_llm_txt",
       url: true,
-      timeout: "5 minutes",
+      timeout: "1 minute",
       memory: "1024 MB",
       environment: {
         SUPABASE_URL: process.env.SUPABASE_URL,
