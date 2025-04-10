@@ -24,7 +24,7 @@ import { invokeLambdaAsync } from '@/app/actions/lambda';
  * Note: Use useJobs hook to track the status of the Lambda execution
  * in the Supabase jobs table after invocation.
  */
-export function useLambdaInvocation<TPayload = any>(): UseMutationResult<
+export function useLambdaInvocation<TPayload>(): UseMutationResult<
   void,
   Error,
   {
@@ -39,13 +39,13 @@ export function useLambdaInvocation<TPayload = any>(): UseMutationResult<
     },
     
     // Optional: Add any side effects after successful invocation
-    onSuccess: () => {
-      // You might want to:
-      // 1. Show a toast notification
-      // 2. Trigger a job status query
-      // 3. Update UI state
-      // 4. etc.
-    },
+    // onSuccess: () => {
+    //   // You might want to:
+    //   // 1. Show a toast notification
+    //   // 2. Trigger a job status query
+    //   // 3. Update UI state
+    //   // 4. etc.
+    // },
 
     // Optional: Handle any invocation errors
     onError: (error) => {

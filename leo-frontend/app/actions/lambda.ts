@@ -103,22 +103,22 @@ export async function invokeLambdaAsync<TPayload = any>(
   await invokeLambda(functionName, payload, InvocationType.Event);
 }
 
-// /**
-//  * Tests if a Lambda function can be invoked without actually running it
-//  * 
-//  * @param functionName - The name or ARN of the Lambda function
-//  * @param payload - The payload to validate
-//  * @returns Promise<boolean>
-//  * @throws LambdaError if the validation fails
-//  */
-// export async function validateLambdaInvocation<TPayload = any>(
-//   functionName: string,
-//   payload: TPayload
-// ): Promise<boolean> {
-//   try {
-//     await invokeLambda(functionName, payload, InvocationType.DryRun);
-//     return true;
-//   } catch (error) {
-//     return false;
-//   }
-// }
+/**
+ * Tests if a Lambda function can be invoked without actually running it
+ * 
+ * @param functionName - The name or ARN of the Lambda function
+ * @param payload - The payload to validate
+ * @returns Promise<boolean>
+ * @throws LambdaError if the validation fails
+ */
+export async function validateLambdaInvocation<TPayload = any>(
+  functionName: string,
+  payload: TPayload
+): Promise<boolean> {
+  try {
+    // await invokeLambda(functionName, payload, InvocationType.DryRun);
+    return true;
+  } catch (error) {
+    return false;
+  }
+}

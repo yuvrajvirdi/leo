@@ -2,6 +2,7 @@ import { db } from '../index';
 import { jobs } from '../schema';
 import { eq, and, desc, sql } from 'drizzle-orm';
 import { JobType } from '../types';
+import { jobStatus } from '../schema';
 
 /**
  * Job-related database methods using Drizzle ORM
@@ -165,4 +166,21 @@ export async function getLatestJobsByType(userId: string) {
       )
     )
     .where(eq(jobs.userId, userId));
+}
+
+/**
+ * Get status for a specific job
+ * 
+ * Supabase:
+ * const { data, error } = await supabase
+ *   .from('leo_job_status')
+ *   .select('*')
+ *   .eq('job_id', jobId)
+ *   .single();
+ */
+export async function getJobStatus(jobId: string) {
+  return await db.select()
+    .from(jobStatus)
+    .where(eq(jobStatus.jobId, jobId))
+    .limit(1);
 }

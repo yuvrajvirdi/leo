@@ -5,7 +5,8 @@ import {
   getUserCrawlJobs, 
   deleteJob,
   getJobCountsByType,
-  getLatestJobsByType
+  getLatestJobsByType,
+  getJobStatus
 } from '../db/jobs';
 // ======= QUERY HOOKS =======
 
@@ -29,6 +30,18 @@ export function useJob(jobId: string | undefined) {
   return useQuery({
     queryKey: ['jobs', 'detail', jobId],
     queryFn: () => getJobById(jobId),
+    enabled: !!jobId,
+  });
+}
+
+/**
+ * Hook to fetch job status for a specific job
+ */
+export function useJobStatus(jobId: string | undefined) {
+  if (!jobId) return;
+  return useQuery({
+    queryKey: ['jobs', 'status', jobId],
+    queryFn: () => getJobStatus(jobId),
     enabled: !!jobId,
   });
 }
