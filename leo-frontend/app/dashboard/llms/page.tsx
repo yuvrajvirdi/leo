@@ -61,9 +61,8 @@ export default function URLPage() {
 
   // Only query job status if we have a jobId
   const { data: jobStatus, isLoading: isLoadingJobStatus } = useJobStatus(
-    jobId,
+    jobId ? jobId : undefined,
     {
-      enabled: !!jobId, // Only run query when jobId exists
       refetchInterval: jobId ? 5000 : false, // Poll every 5 seconds when active
     }
   );

@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, UseQueryOptions } from '@tanstack/react-query';
 import { 
   getUserJobs, 
   getJobById, 
@@ -37,12 +37,16 @@ export function useJob(jobId: string | undefined) {
 /**
  * Hook to fetch job status for a specific job
  */
-export function useJobStatus(jobId: string | undefined) {
+export function useJobStatus(
+  jobId: string | undefined,
+  options?: Omit<UseQueryOptions<any, Error, any, string[]>, 'queryKey' | 'queryFn'>
+) {
   if (!jobId) return;
   return useQuery({
     queryKey: ['jobs', 'status', jobId],
     queryFn: () => getJobStatus(jobId),
     enabled: !!jobId,
+    ...options
   });
 }
 
