@@ -48,10 +48,7 @@ export function Navbar() {
         <div className="flex items-center justify-between w-full max-w-[1200px] mx-auto">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-r from-[#FF4D4D] via-[#F9A8D4] to-[#C084FC] flex items-center justify-center">
-              
-            </div>
-            <span className="text-white font-medium">Leo</span>
+            <span className="text-white font-bold text-lg tracking-wider">aireadable</span>
           </Link>
 
           {/* Right side: Navigation + Button */}
