@@ -30,6 +30,7 @@
     "framer-motion": "^12.5.0",
     "lucide-react": "^0.477.0",
     "motion": "^12.5.0",
+    "net": "^1.0.2",
     "next": "15.1.7",
     "postgres": "^3.4.5",
     "react": "^18.2.0",

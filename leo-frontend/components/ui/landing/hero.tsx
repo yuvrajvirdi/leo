@@ -58,7 +58,7 @@ export function Hero() {
             className="rounded-full bg-[#1a1a1a] bg-opacity-40 backdrop-blur-md px-4 py-1.5 mb-4 shadow-[0_0_1px_1px_rgba(255,77,77,0.1)]"
           >
             <span className="text-sm bg-gradient-to-r from-[#FF4D4D] via-[#F9A8D4] to-[#C084FC] bg-clip-text text-transparent font-medium">
-              Enjoy 50% Off
+              Announcing our launch
             </span>
           </motion.div>
 
@@ -68,26 +68,10 @@ export function Hero() {
             className="max-w-[900px] text-center mb-5"
           >
             <h1 className="text-[3.5rem] leading-[1.15] sm:text-[4.5rem] font-medium tracking-[-0.02em]">
-              <span className="text-white">The ultimate LLM-powered </span>
+              <span className="text-white">Make your website</span>
               <br />
               <span className="bg-gradient-to-r from-[#FF4D4D] via-[#F9A8D4] to-[#C084FC] bg-clip-text text-transparent inline-flex items-center gap-[0.5rem]">
-                SEO
-                <Typewriter
-                  options={{
-                    strings: [
-                      " platform",
-                      " AI agent",
-                      " blogs",
-                      " insights",
-                      " keywords",
-                      " backlinks"
-                    ],
-                    autoStart: true,
-                    loop: true,
-                    delay: 100,
-                    deleteSpeed: 40,
-                  }}
-                />
+                Readble by AI
               </span>
             </h1>
           </motion.div>
@@ -97,7 +81,7 @@ export function Hero() {
             variants={fadeInUp}
             className="text-xl text-white/60 max-w-[600px] text-center mb-4"
           >
-            Robots.txt, llms.txt, blogs, keywords, insights, and more
+            The best LLMs.txt creator to make your website ready for the AI era
           </motion.p>
 
           {/* Supported AI Platforms */}
@@ -113,25 +97,7 @@ export function Hero() {
                 width={22}
                 height={22}
               />
-              <Image
-                src="/claude.svg"
-                alt="Anthropic Claude"
-                width={22}
-                height={22}
-              />
-              <Image
-                src="/gemini.svg"
-                alt="Google Gemini"
-                width={22}
-                height={22}
-              />
-             
-              <Image
-                src="/deepseek.svg"
-                alt="DeepSeek"
-                width={22}
-                height={22}
-              />
+              
             </div>
           </motion.div>
 
