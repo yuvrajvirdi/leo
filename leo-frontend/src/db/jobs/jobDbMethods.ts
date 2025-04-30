@@ -1,3 +1,4 @@
+"use server";
 import { db } from '../index';
 import { jobs } from '../schema';
 import { eq, and, desc, sql } from 'drizzle-orm';

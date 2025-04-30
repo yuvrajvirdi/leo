@@ -60,13 +60,10 @@ export default function URLPage() {
     useUserApiKeys(userId);
 
   // Only query job status if we have a jobId
-  const { data: jobStatus, isLoading: isLoadingJobStatus } = useJobStatus(
-    jobId,
-    {
-      enabled: !!jobId, // Only run query when jobId exists
-      refetchInterval: jobId ? 5000 : false, // Poll every 5 seconds when active
-    }
-  );
+  // TODO FIX!!!
+  // const { data: jobStatus, isLoading: isLoadingJobStatus } = useJobStatus(
+  //   jobId!!,
+  // );
 
   const { mutate: generateLLMText, isPending: isGenerating } =
     useLambdaInvocation<ScrapeJobRequest>();
@@ -104,7 +101,7 @@ export default function URLPage() {
             description: error.message || "Please try again later",
           });
         },
-      }
+      },
     );
 
     // Set the job ID after successful invocation
@@ -126,7 +123,7 @@ export default function URLPage() {
   };
 
   const selectedLLMData = llmProviders.find(
-    (llm) => llm.llmProviderType.toString() === selectedLLM
+    (llm) => llm.llmProviderType.toString() === selectedLLM,
   );
 
   const handleCopy = async () => {
@@ -184,7 +181,7 @@ export default function URLPage() {
                               >
                                 providers page
                               </a>
-                            </div>
+                            </div>,
                           );
                         }
                       }}
@@ -192,7 +189,7 @@ export default function URLPage() {
                         "group relative flex flex-col items-center gap-3 rounded-lg border p-4 transition-all hover:border-primary/50",
                         selectedLLM === llm.llmProviderType.toString() &&
                           "border-primary bg-accent",
-                        isLocked && "cursor-not-allowed"
+                        isLocked && "cursor-not-allowed",
                       )}
                     >
                       <div className="relative h-10 w-10">
@@ -202,14 +199,14 @@ export default function URLPage() {
                           fill
                           className={cn(
                             "object-contain",
-                            isLocked && "grayscale opacity-50"
+                            isLocked && "grayscale opacity-50",
                           )}
                         />
                       </div>
                       <span
                         className={cn(
                           "text-sm font-medium",
-                          isLocked && "text-muted-foreground"
+                          isLocked && "text-muted-foreground",
                         )}
                       >
                         {llm.name}
