@@ -16,7 +16,7 @@ export const llmProviders: Array<{
     llmProviderType: ApiKeyType.OpenAI,
     name: 'OpenAI',
     icon: '/openai.svg', 
-    description: 'Used for GPT-4, GPT-3.5 Turbo models',
+    description: 'Configure your OpenAI API key to use GPT-4 and GPT-3.5 models',
     models: ["gpt-4-turbo-preview", "gpt-4", "gpt-3.5-turbo"],
   },
   { 

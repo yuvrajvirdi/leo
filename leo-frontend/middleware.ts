@@ -69,6 +69,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
+  // Redirect /dashboard to /dashboard/llms
+  if (request.nextUrl.pathname === '/dashboard') {
+    return NextResponse.redirect(new URL('/dashboard/llms', request.url))
+  }
+
   return response
 }
 
