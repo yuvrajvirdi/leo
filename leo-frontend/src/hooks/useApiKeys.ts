@@ -93,7 +93,6 @@ export function useUserApiKeys(userId?: string): UseQueryResult<Record<ApiKeyTyp
     queryKey: ['apiKeys', userId],
     queryFn: async () => {
       if (!userId) return undefined;
-      
       const result = await getUserApiKeysAction(userId);
       if (!result.success) {
         throw new Error(result.error);
